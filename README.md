@@ -1,2 +1,8 @@
-# enterprise-finance-management-system
-Enterprise financial data management and reporting system using Microsoft SQL Server, T-SQL, stored procedures, RBAC and SSIS ETL workflows.
+# Enterprise Finance Management
+Requires SQL Server Developer/Express and SSMS. For SSIS authoring use Visual Studio with SQL Server Integration Services Projects and a compatible SSIS runtime (Express alone does not provide SSIS runtime).
+1. Run setup.sql once on a fresh database using an authorized administrator.
+2. Run demo.sql. January expected revenue 50000, expense 12000, profit 38000; February profit 70000. Re-running demo should not duplicate transactions.
+3. SSIS implementation: create an Integration Services project; add a Flat File connection for sample.csv (header row, comma delimiter), and an OLE DB connection to EnterpriseFinance. Add a Data Flow Task with Flat File Source, Data Conversion (match StageFinance SQL types), and OLE DB Destination dbo.StageFinance. Configure errors to fail the task or redirect to a reject file. Connect its success path to an Execute SQL Task running EXEC dbo.ImportFinance. Run serially, with a single staging writer. Verify MonthlyFinance. Schedule the deployed package using SQL Server Agent where supported.
+4. Create database users mapped to authorized logins and assign only necessary roles using ALTER ROLE finance_reader ADD MEMBER [your_user] or finance_etl. Test access using a non-admin user.
+Architecture: Department 1:N Employee 1:N FinancialTransaction; Customer 1:N FinancialTransaction. CSV -> staging -> validated transaction table -> reporting view/procedure. Reports reflect committed data immediately; ETL freshness depends on import frequency.
+Limitations: SSIS package must be built and tested in Visual Studio; no .dtsx supplied. SQL Server execution not verified here. Duplicate source IDs within one new batch cause rollback; clean staging before retrying. Demo data only, no production deployment or performance benchmark.

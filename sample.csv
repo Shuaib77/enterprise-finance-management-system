@@ -1,0 +1,4 @@
+ExternalID,EmployeeID,CustomerID,TransactionDate,Kind,Amount
+TX001,1,1,2026-01-05,Revenue,50000.00
+TX002,2,1,2026-01-06,Expense,12000.00
+TX003,1,1,2026-02-01,Revenue,70000.00
